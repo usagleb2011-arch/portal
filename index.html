@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ПОРТАЛ</title>
+<style>
+ html,body{margin:0;height:100%;background:#000;color:#0ff;font-family:system-ui,sans-serif;overflow:hidden}
+ #door{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+ #ring{width:min(80vmin,600px);height:min(80vmin,600px);border-radius:50%;border:8px solid #0ff;
+   box-shadow:0 0 60px #0ff,inset 0 0 60px #0ff;display:flex;align-items:center;justify-content:center}
+ #meet{position:fixed;inset:0;display:none}
+ button{background:#0ff;color:#000;border:0;padding:14px 28px;font-size:18px;border-radius:30px;font-weight:700;cursor:pointer}
+ input{padding:12px;font-size:16px;border-radius:8px;border:1px solid #0ff;background:#001;color:#0ff;text-align:center}
+</style></head><body>
+<div id="door"><h1>ПОРТАЛ</h1>
+ <input id="room" value="portal-moy-gorod-2026">
+ <div id="ring"><button id="go">ВОЙТИ</button></div>
+ <p>Открой эту же страницу на втором устройстве и введи ТО ЖЕ имя двери.</p>
+</div>
+<div id="meet"></div>
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+document.getElementById('go').onclick = function () {
+  var room = document.getElementById('room').value.trim().replace(/\s+/g,'-');
+  if (!room) { alert('Введи имя двери'); return; }
+  document.getElementById('door').style.display='none';
+  document.getElementById('meet').style.display='block';
+  new JitsiMeetExternalAPI('meet.jit.si', {
+    roomName: room, parentNode: document.getElementById('meet'),
+    width:'100%', height:'100%', userInfo:{displayName:'Portal'},
+    configOverwrite:{ startWithAudioMuted:false, startWithVideoMuted:false,
+      prejoinPageEnabled:false, disableDeepLinking:true,
+      toolbarButtons:['microphone','camera','hangup','fullscreen','tileview'] }
+  });
+};
+</script></body></html>
