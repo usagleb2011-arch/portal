@@ -1,34 +1,270 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ПОРТАЛ</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПОРТАЛ v2.0</title>
 <style>
- html,body{margin:0;height:100%;background:#000;color:#0ff;font-family:system-ui,sans-serif;overflow:hidden}
- #door{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
- #ring{width:min(80vmin,600px);height:min(80vmin,600px);border-radius:50%;border:8px solid #0ff;
-   box-shadow:0 0 60px #0ff,inset 0 0 60px #0ff;display:flex;align-items:center;justify-content:center}
- #meet{position:fixed;inset:0;display:none}
- button{background:#0ff;color:#000;border:0;padding:14px 28px;font-size:18px;border-radius:30px;font-weight:700;cursor:pointer}
- input{padding:12px;font-size:16px;border-radius:8px;border:1px solid #0ff;background:#001;color:#0ff;text-align:center}
-</style></head><body>
-<div id="door"><h1>ПОРТАЛ</h1>
- <input id="room" value="portal-moy-gorod-2026">
- <div id="ring"><button id="go">ВОЙТИ</button></div>
- <p>Открой эту же страницу на втором устройстве и введи ТО ЖЕ имя двери.</p>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: #0ff; font-family: system-ui, sans-serif; overflow: hidden; }
+  
+  #door { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px; padding: 20px; background: radial-gradient(circle at center, #001a1a 0%, #000 70%); }
+  
+  #ring { width: min(75vmin, 500px); height: min(75vmin, 500px); border-radius: 50%; 
+    border: 6px solid transparent;
+    background: linear-gradient(#000, #000) padding-box, linear-gradient(135deg, #0ff, #00ffaa, #00aaff, #0ff) border-box;
+    box-shadow: 0 0 80px rgba(0,255,255,0.4), inset 0 0 80px rgba(0,255,255,0.2);
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 15px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 80px rgba(0,255,255,0.4), inset 0 0 80px rgba(0,255,255,0.2); } 50% { box-shadow: 0 0 120px rgba(0,255,255,0.7), inset 0 0 100px rgba(0,255,255,0.3); } }
+  
+  h1 { font-size: clamp(28px, 6vw, 48px); letter-spacing: 4px; text-shadow: 0 0 20px #0ff; }
+  .subtitle { font-size: 14px; opacity: 0.7; text-align: center; max-width: 300px; }
+  
+  input { padding: 14px; font-size: 16px; border-radius: 10px; border: 2px solid #0ff; background: rgba(0,20,20,0.8); color: #0ff; text-align: center; width: 100%; max-width: 300px; }
+  input::placeholder { color: rgba(0,255,255,0.5); }
+  
+  button { background: linear-gradient(135deg, #0ff, #00aaff); color: #000; border: 0; padding: 14px 32px; font-size: 16px; border-radius: 30px; font-weight: 700; cursor: pointer; transition: transform 0.2s; }
+  button:hover { transform: scale(1.05); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  
+  .btn-small { padding: 10px 18px; font-size: 13px; background: rgba(0,255,255,0.2); color: #0ff; border: 1px solid #0ff; }
+  .btn-small.active { background: #0ff; color: #000; }
+  
+  #meet { position: fixed; inset: 0; display: none; flex-direction: column; }
+  #meet iframe { flex: 1; width: 100%; border: 0; }
+  
+  #controls { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.9); padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; z-index: 10; border-top: 1px solid #0ff; }
+  
+  #stats { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 10px 14px; border-radius: 10px; border: 1px solid #0ff; font-size: 13px; z-index: 10; }
+  #stats div { margin: 3px 0; }
+  
+  .hug-overlay { position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,100,200,0.6) 0%, transparent 70%); pointer-events: none; opacity: 0; transition: opacity 0.5s; z-index: 5; }
+  .hug-overlay.show { opacity: 1; }
+  
+  .share-link { font-size: 12px; opacity: 0.8; word-break: break-all; text-align: center; max-width: 90%; background: rgba(0,255,255,0.1); padding: 8px; border-radius: 6px; }
+  
+  @media (max-width: 600px) {
+    #controls { padding: 8px; gap: 6px; }
+    .btn-small { padding: 8px 12px; font-size: 12px; }
+    #stats { font-size: 11px; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="door">
+  <h1>ПОРТАЛ 2.0</h1>
+  <p class="subtitle">Мост между двумя точками пространства</p>
+  <input id="room" placeholder="Имя комнаты (латиницей)">
+  <div id="ring">
+    <button id="go">ВОЙТИ</button>
+  </div>
+  <p class="subtitle">Открой ссылку на втором устройстве — и вы встретитесь</p>
+  <div class="share-link" id="shareHint"></div>
 </div>
+
 <div id="meet"></div>
+<div id="stats" style="display:none;">
+  <div>⏱ <span id="timer">00:00</span></div>
+  <div>🤝 Встреч: <span id="meetCount">0</span></div>
+  <div>📶 <span id="mode">Видео</span></div>
+</div>
+<div class="hug-overlay" id="hugOverlay"></div>
+
+<div id="controls" style="display:none;">
+  <button class="btn-small" id="btnScreen">📺 Экран</button>
+  <button class="btn-small" id="btnChat">💬 Чат</button>
+  <button class="btn-small" id="btnHug">🤗 Обнять</button>
+  <button class="btn-small" id="btnAudio">🔇 Только звук</button>
+  <button class="btn-small" id="btnAtmosphere">🌧 Атмосфера</button>
+  <button class="btn-small" id="btnCopy">🔗 Ссылка</button>
+  <button class="btn-small" id="btnLeave" style="background:#ff4444;color:#fff;border-color:#ff4444;">✕ Выйти</button>
+</div>
+
 <script src="https://meet.jit.si/external_api.js"></script>
 <script>
+// Состояние
+let api = null;
+let timerInterval = null;
+let seconds = 0;
+let audioOnly = false;
+let atmosphereActive = false;
+let atmosphereOsc = null;
+let atmosphereGain = null;
+let audioCtx = null;
+
+// Авто-имя комнаты из URL
+const urlParams = new URLSearchParams(window.location.search);
+const roomFromUrl = urlParams.get('room');
+if (roomFromUrl) {
+  document.getElementById('room').value = roomFromUrl;
+  document.getElementById('shareHint').textContent = 'Комната уже выбрана. Нажми ВОЙТИ.';
+}
+
+// Счётчик встреч из localStorage
+const roomKey = 'portal_meetings_' + (roomFromUrl || 'default');
+let meetCount = parseInt(localStorage.getItem(roomKey) || '0');
+document.getElementById('meetCount').textContent = meetCount;
+
+// Показать подсказку по ссылке
+if (!roomFromUrl) {
+  const base = window.location.origin + window.location.pathname;
+  document.getElementById('shareHint').textContent = 'Совет: добавь ?room=имя к ссылке, чтобы не вводить каждый раз';
+}
+
+// Вход в портал
 document.getElementById('go').onclick = function () {
-  var room = document.getElementById('room').value.trim().replace(/\s+/g,'-');
-  if (!room) { alert('Введи имя двери'); return; }
-  document.getElementById('door').style.display='none';
-  document.getElementById('meet').style.display='block';
-  new JitsiMeetExternalAPI('meet.jit.si', {
-    roomName: room, parentNode: document.getElementById('meet'),
-    width:'100%', height:'100%', userInfo:{displayName:'Portal'},
-    configOverwrite:{ startWithAudioMuted:false, startWithVideoMuted:false,
-      prejoinPageEnabled:false, disableDeepLinking:true,
-      toolbarButtons:['microphone','camera','hangup','fullscreen','tileview'] }
+  const room = document.getElementById('room').value.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+  if (!room) { alert('Введи имя комнаты (латиницей, без пробелов)'); return; }
+  
+  // Обновить URL без перезагрузки
+  const newUrl = window.location.pathname + '?room=' + room;
+  history.replaceState({}, '', newUrl);
+  
+  document.getElementById('door').style.display = 'none';
+  document.getElementById('meet').style.display = 'flex';
+  document.getElementById('stats').style.display = 'block';
+  document.getElementById('controls').style.display = 'flex';
+  
+  // Увеличить счётчик
+  meetCount++;
+  localStorage.setItem(roomKey, meetCount);
+  document.getElementById('meetCount').textContent = meetCount;
+  
+  // Запустить Jitsi
+  api = new JitsiMeetExternalAPI('meet.jit.si', {
+    roomName: room,
+    parentNode: document.getElementById('meet'),
+    width: '100%',
+    height: '100%',
+    userInfo: { displayName: 'Portal' },
+    configOverwrite: {
+      startWithAudioMuted: false,
+      startWithVideoMuted: false,
+      prejoinPageEnabled: false,
+      disableDeepLinking: true,
+      toolbarButtons: [],
+      hideConferenceSubject: true,
+      hideConferenceTimer: true
+    },
+    interfaceConfigOverwrite: {
+      SHOW_JITSI_WATERMARK: false,
+      SHOW_WATERMARK_FOR_GUESTS: false,
+      SHOW_BRAND_WATERMARK: false,
+      SHOW_POWERED_BY: false,
+      SHOW_DEEP_LINKING_IMAGE: false,
+      TILE_VIEW_MAX_COLUMNS: 2,
+      DEFAULT_BACKGROUND: '#000'
+    }
+  });
+  
+  // Таймер
+  seconds = 0;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    document.getElementById('timer').textContent = m + ':' + s;
+  }, 1000);
+};
+
+// Кнопки управления
+document.getElementById('btnScreen').onclick = function() {
+  if (api) api.executeCommand('toggleScreenSharing');
+  this.classList.toggle('active');
+};
+
+document.getElementById('btnChat').onclick = function() {
+  if (api) api.executeCommand('toggleChat');
+};
+
+document.getElementById('btnHug').onclick = function() {
+  // Визуальный эффект
+  const overlay = document.getElementById('hugOverlay');
+  overlay.classList.add('show');
+  setTimeout(() => overlay.classList.remove('show'), 2000);
+  
+  // Звук через Web Audio API (не нужен внешний файл)
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 1.5);
+  } catch(e) {}
+  
+  // Вибрация на телефоне
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+};
+
+document.getElementById('btnAudio').onclick = function() {
+  audioOnly = !audioOnly;
+  if (api) api.executeCommand('toggleVideo');
+  this.classList.toggle('active');
+  document.getElementById('mode').textContent = audioOnly ? 'Только звук' : 'Видео';
+};
+
+document.getElementById('btnAtmosphere').onclick = function() {
+  atmosphereActive = !atmosphereActive;
+  this.classList.toggle('active');
+  
+  if (atmosphereActive) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Генерация «белого шума» через буфер
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+      
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+      
+      // Фильтр для «звука дождя»
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 800;
+      
+      atmosphereGain = audioCtx.createGain();
+      atmosphereGain.gain.value = 0.08;
+      
+      whiteNoise.connect(filter);
+      filter.connect(atmosphereGain);
+      atmosphereGain.connect(audioCtx.destination);
+      whiteNoise.start();
+      atmosphereOsc = whiteNoise;
+    } catch(e) {}
+  } else {
+    if (atmosphereOsc) { try { atmosphereOsc.stop(); } catch(e){} atmosphereOsc = null; }
+    if (atmosphereGain) { atmosphereGain.gain.value = 0; atmosphereGain = null; }
+  }
+};
+
+document.getElementById('btnCopy').onclick = function() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = this;
+    const old = btn.textContent;
+    btn.textContent = '✓ Скопировано';
+    setTimeout(() => btn.textContent = old, 1500);
   });
 };
-</script></body></html>
+
+document.getElementById('btnLeave').onclick = function() {
+  if (api) { api.executeCommand('hangup'); api.dispose(); api = null; }
+  if (timerInterval) clearInterval(timerInterval);
+  if (atmosphereOsc) { try { atmosphereOsc.stop(); } catch(e){} }
+  location.reload();
+};
+</script>
+</body>
+</html>
